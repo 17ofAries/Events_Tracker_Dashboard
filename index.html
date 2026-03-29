@@ -1,0 +1,258 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.dash { padding: 1rem 0; }
+.section-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.metric { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.chart-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+.chart-card h3 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; }
+.chart-wrap { position: relative; width: 100%; }
+.full-chart { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 20px; }
+.full-chart h3 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--color-text-secondary); }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+.inferences { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; }
+.inferences h3 { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 14px; }
+.inf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inf-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+.inf-card .tag { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+.tag-growth { background: #EAF3DE; color: #3B6D11; }
+.tag-pattern { background: #E6F1FB; color: #185FA5; }
+.tag-revenue { background: #FAEEDA; color: #854F0B; }
+.tag-event { background: #EEEDFE; color: #3C3489; }
+.inf-card p { font-size: 13px; color: var(--color-text-primary); line-height: 1.5; }
+.top-events { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 20px; }
+.top-events h3 { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; }
+.event-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.event-name { font-size: 12px; color: var(--color-text-secondary); min-width: 140px; }
+.bar-bg { flex: 1; background: var(--color-background-secondary); border-radius: 3px; height: 8px; }
+.bar-fill { height: 8px; border-radius: 3px; }
+.bar-val { font-size: 12px; font-weight: 500; color: var(--color-text-primary); min-width: 52px; text-align: right; }
+</style>
+
+<div class="dash">
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Total revenue</div>
+      <div class="metric-value">₹1,50,832</div>
+      <div class="metric-sub">Across all months</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Total events</div>
+      <div class="metric-value">48</div>
+      <div class="metric-sub">4 months tracked</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Total attendees</div>
+      <div class="metric-value">597</div>
+      <div class="metric-sub">Paying + free</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Best month</div>
+      <div class="metric-value">March</div>
+      <div class="metric-sub">₹53,118 · 251 visits</div>
+    </div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Monthly revenue</h3>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="revChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Monthly footfall</h3>
+      <div class="chart-wrap" style="height:180px">
+        <canvas id="footChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="full-chart">
+    <h3>Revenue by event type</h3>
+    <div class="legend" id="eLegend"></div>
+    <div class="chart-wrap" style="height:220px">
+      <canvas id="etypeChart"></canvas>
+    </div>
+  </div>
+
+  <div class="top-events">
+    <h3>Top organisers by revenue</h3>
+    <div id="orgBars"></div>
+  </div>
+
+  <div class="full-chart">
+    <h3>Weekly revenue trend</h3>
+    <div class="chart-wrap" style="height:180px">
+      <canvas id="weeklyChart"></canvas>
+    </div>
+  </div>
+
+  <div class="inferences">
+    <h3>Key inferences</h3>
+    <div class="inf-grid">
+      <div class="inf-card">
+        <span class="tag tag-growth">Growth</span>
+        <p>Revenue nearly doubled from December (₹27,934) to March (₹53,118) — a 90% increase in just 4 months, driven by event diversification and higher footfall.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-revenue">Revenue</span>
+        <p>Coffee Brewing by Alive is the single biggest revenue contributor at ~₹73,460 (49% of total), making it the anchor event type across all months.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-pattern">Pattern</span>
+        <p>Free events (Writing Club, Ruhverse Jamming) drive footfall without revenue — the 21 Feb Writing Club had 30 attendees at ₹0, signalling strong community engagement.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-event">Event Mix</span>
+        <p>March had the most diverse event mix (9 types), up from 3 in December. Craft workshops like Crochet and Pipecleaner Flowers are gaining traction as high-revenue additions.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-growth">Footfall</span>
+        <p>March recorded 251 visits — the highest across all months — with Board Games and Crochet Workshop each pulling 20+ attendees in a single session.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-pattern">Pricing</span>
+        <p>Most events cluster at ₹150/head. Coffee Brewing at ₹980 is a premium outlier, yet consistently fills 3–12 seats — suggesting a loyal, price-insensitive audience.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-event">Organiser Mix</span>
+        <p>Alive dominates as an external organiser. Self-run events (Cake Mixing, Coffee Brewing SC1) are growing, which could improve margins if scaled further.</p>
+      </div>
+      <div class="inf-card">
+        <span class="tag tag-revenue">Avg. per event</span>
+        <p>Average revenue per event rose from ~₹3,492 in December to ~₹5,902 in March, reflecting both larger crowds and introduction of higher-ticket workshops.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const textCol = isDark ? '#c2c0b6' : '#73726c';
+const gridCol = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
+
+const baseOpts = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ₹' + ctx.parsed.y.toLocaleString('en-IN') } } },
+  scales: {
+    x: { ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol } },
+    y: { ticks: { color: textCol, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' }, grid: { color: gridCol } }
+  }
+};
+
+new Chart(document.getElementById('revChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec', 'Jan', 'Feb', 'Mar'],
+    datasets: [{ data: [27934, 38860, 31920, 53118], backgroundColor: ['#5DCAA5','#378ADD','#D4537E','#7F77DD'], borderRadius: 4, borderSkipped: false }]
+  },
+  options: { ...baseOpts }
+});
+
+new Chart(document.getElementById('footChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Dec', 'Jan', 'Feb', 'Mar'],
+    datasets: [{ data: [29, 154, 163, 251], backgroundColor: ['#5DCAA5','#378ADD','#D4537E','#7F77DD'], borderRadius: 4, borderSkipped: false }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.parsed.y + ' visits' } } },
+    scales: {
+      x: { ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol } },
+      y: { ticks: { color: textCol, font: { size: 11 } }, grid: { color: gridCol } }
+    }
+  }
+});
+
+const etypes = {
+  'Coffee Brewing': 73440,
+  'Jamming/Open Mic': 26970,
+  'Crochet Workshop': 6900,
+  'Quizzing': 8190,
+  'Board Games': 8610,
+  'Cake Mixing': 5394,
+  'Pipecleaner Flower': 5760,
+  'Canvas Painting': 840,
+  'Others': 14728
+};
+const eColors = ['#378ADD','#7F77DD','#1D9E75','#BA7517','#D4537E','#5DCAA5','#D85A30','#888780','#B4B2A9'];
+const eLabels = Object.keys(etypes);
+const eData = Object.values(etypes);
+
+const leg = document.getElementById('eLegend');
+eLabels.forEach((l, i) => {
+  leg.innerHTML += `<span class="legend-item"><span class="legend-dot" style="background:${eColors[i]}"></span>${l}</span>`;
+});
+
+new Chart(document.getElementById('etypeChart'), {
+  type: 'bar',
+  data: {
+    labels: eLabels,
+    datasets: [{ data: eData, backgroundColor: eColors, borderRadius: 4, borderSkipped: false }]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { ticks: { color: textCol, font: { size: 10 }, maxRotation: 30 }, grid: { color: gridCol } },
+      y: { ticks: { color: textCol, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' }, grid: { color: gridCol } }
+    }
+  }
+});
+
+const orgs = [
+  { name: 'Alive', rev: 73440 },
+  { name: 'Jukebox Jamming', rev: 10650 },
+  { name: 'Spotlyte', rev: 14550 },
+  { name: 'Self', rev: 11987 },
+  { name: 'Writers Club', rev: 5700 },
+  { name: 'Comely Arts', rev: 1320 },
+];
+const maxRev = orgs[0].rev;
+const orgColors = ['#378ADD','#7F77DD','#5DCAA5','#BA7517','#D4537E','#888780'];
+const orgBars = document.getElementById('orgBars');
+orgs.forEach((o, i) => {
+  orgBars.innerHTML += `
+    <div class="event-row">
+      <span class="event-name">${o.name}</span>
+      <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(o.rev/maxRev*100)}%;background:${orgColors[i]}"></div></div>
+      <span class="bar-val">₹${o.rev.toLocaleString('en-IN')}</span>
+    </div>`;
+});
+
+const weeklyLabels = ['Dec W1','Dec W2','Dec W3','Dec W4','Jan W1','Jan W2','Jan W3','Jan W4','Feb W1','Feb W2','Feb W3','Feb W4','Mar W1','Mar W2','Mar W3','Mar W4','Mar W5'];
+const weeklyData = [3920,2940,10456,10618,8800,7750,12990,6380,2940,7290,12810,8970,6898,7170,6640,8100,18790];
+new Chart(document.getElementById('weeklyChart'), {
+  type: 'line',
+  data: {
+    labels: weeklyLabels,
+    datasets: [{
+      data: weeklyData,
+      borderColor: '#378ADD',
+      backgroundColor: isDark ? 'rgba(55,138,221,0.12)' : 'rgba(55,138,221,0.08)',
+      fill: true,
+      tension: 0.35,
+      pointRadius: 3,
+      pointBackgroundColor: '#378ADD'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ₹' + ctx.parsed.y.toLocaleString('en-IN') } } },
+    scales: {
+      x: { ticks: { color: textCol, font: { size: 9 }, maxRotation: 40, autoSkip: false }, grid: { color: gridCol } },
+      y: { ticks: { color: textCol, font: { size: 11 }, callback: v => '₹' + (v/1000).toFixed(0) + 'k' }, grid: { color: gridCol } }
+    }
+  }
+});
+</script>
